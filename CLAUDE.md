@@ -5,7 +5,7 @@ Local-first Android task agent (Kotlin/Compose). Full plan: `ROADMAP.md` (techno
 ## Identity
 
 - Package / namespace: `com.nidev.tomoai`
-- minSdk 24, targetSdk 37, compileSdk 37 (Android 17 "Cinnamon Bun" — highest available SDK; re-verify still current before Week 1 build work starts)
+- minSdk 24, targetSdk 36, compileSdk 37 (Android 17 "Cinnamon Bun" — highest available SDK; re-verify still current before Week 1 build work starts)
 - Single Gradle module (`:app`) — don't split into multi-module until build times demand it
 
 ## Tech stack quick reference

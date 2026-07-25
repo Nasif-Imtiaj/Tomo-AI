@@ -4,7 +4,7 @@ Local-first Android task agent. You describe a task in plain language, an LLM pa
 
 Last updated: 2026-07-15.
 
-**Decision:** target the highest available SDK rather than pin to the current compileSdk 36 skeleton. Android 17 ("Cinnamon Bun", API 37, Build-Tools 37) is the latest available SDK as of this update. Google Play only requires new app submissions to target API 36 as of August 31, 2026, but since this is a from-scratch project with no legacy constraint, build against **compileSdk 37 / targetSdk 37** from the start — that's also what Compose ≥1.12.0 requires, so it resolves the mismatch flagged below in one move instead of revisiting it later. minSdk stays 24 (no reason to raise the floor; AlarmManager/Compose/Room all support it fine with desugaring).
+**Decision:** `compileSdk 37 / targetSdk 36`. Android 17 ("Cinnamon Bun", API 37, Build-Tools 37) is the latest available SDK as of this update, and Compose ≥1.12.0 requires compileSdk 37 — so compileSdk moves to 37 to unlock that. `targetSdk`, however, is a separate decision: it's what opts the app into a platform version's *runtime* behavior changes, not just its compile-time APIs, and Android 17's behavior changes haven't had time to shake out across the AndroidX ecosystem yet. Google Play only requires targeting API 36 through at least August 31, 2026, so there's no external pressure to go further. Given this project is also where Compose/Hilt/Room/AlarmManager are all being learned for the first time, staying at `targetSdk 36` removes one variable while everything else is new — it's a one-line bump later, any time, once the stack is stable and there's a specific reason to opt into Android 17's behavior changes. minSdk stays 24 (no reason to raise the floor; AlarmManager/Compose/Room all support it fine with desugaring).
 
 ---
 
@@ -52,7 +52,8 @@ Each row is a real decision with an alternative that was considered and rejected
 - Room: latest 2.7.x
 - kotlinx.serialization: 1.11.0
 - AGP: 9.0.1 (already pinned)
-- compileSdk / targetSdk: 37 (Android 17, "Cinnamon Bun" — the highest available SDK as of this update; re-verify it's still current before Week 1 actually starts, since a newer preview/stable release may have shipped by then)
+- compileSdk: 37 (Android 17, "Cinnamon Bun" — the highest available SDK as of this update; re-verify it's still current before Week 1 actually starts, since a newer preview/stable release may have shipped by then)
+- targetSdk: 36 (deliberately one step behind compileSdk — see the decision note above)
 
 ---
 
@@ -62,7 +63,7 @@ What exists today: a bare Android Studio "Empty Views" skeleton — `com.nidev.t
 
 Week 1 setup work, concretely:
 
-1. Bump `compileSdk`/`targetSdk` from 36 to 37 (per the SDK decision above).
+1. Bump `compileSdk` from 36 to 37; leave `targetSdk` at 36 (per the SDK decision above).
 2. Add the Compose Compiler Gradle plugin and Compose BOM; remove the now-redundant standalone Kotlin Android plugin reference if present (AGP 9 provides it).
 3. Add Hilt Gradle plugin + KSP plugin; annotate an `Application` class with `@HiltAndroidApp`.
 4. Add Room + KSP; stub the `Task` entity and `AppDatabase`.
@@ -146,7 +147,7 @@ README with architecture diagram, the AlarmManager-vs-WorkManager rationale, the
 |---|---|
 | Exact-alarm permission denied or revoked mid-use | Graceful degradation to an inexact `WorkManager`-scheduled notification, with a visible in-app banner explaining reduced precision, rather than a silently-missed reminder. |
 | LLM misparses relative dates ("next Tuesday" across a DST boundary, "in two weeks") | Always pass current date/time *and* timezone in the system prompt; log parse failures locally (never remotely, to avoid shipping user task text off-device) during Week 4 testing to build the phrasing test set. |
-| Highest-SDK targeting (37) surfaces new runtime behavior changes before the ecosystem (some libraries, Play policies) has fully caught up | Read the Android 17 behavior-change docs before Week 1 coding starts; keep an eye on whether AndroidX library majors have caught up to compileSdk 37 when pinning versions, and be ready to hold at compileSdk 36 for a specific dependency if one hasn't shipped support yet. |
+| compileSdk 37 outruns AndroidX library support before it's had time to catch up | Mitigated by keeping targetSdk at 36 (see decision above) so the app doesn't opt into Android 17's runtime behavior changes yet; still worth checking that a given library's stable release supports compileSdk 37 before pinning its version. |
 | Scope creep into v2 features before v1 is solid | The Week 5 "done when" criteria is the gate — v2 work doesn't start until unit/UI test suite is green and every screen has defined empty/error states. |
 
 ---
