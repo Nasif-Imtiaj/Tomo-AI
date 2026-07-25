@@ -63,6 +63,7 @@ com.nidev.tomoai/
 
 These rules govern how every task gets worked on, not just how the code is written. They apply starting now, to every issue in the tracker.
 
+- **Ask before every commit and push — no exceptions.** Editing files, staging, and diffing locally is fine without asking. Running `git commit` or `git push` is not automatic, ever, even for docs-only or trivial changes — always confirm with Nasif first and wait for an explicit go-ahead.
 - **Branch per task.** Every issue gets its own branch off `main`: `task/<issue-number>-<short-slug>` (e.g. `task/1-bump-sdk-37`). Never commit directly to `main`.
 - **Decompose before starting.** If an issue is big enough that reviewing the diff in one pass would be a slog, split it into smaller sub-issues first — each sub-issue gets its own branch and its own PR. A PR should be small enough to actually review, not a dump of a whole milestone.
 - **Every issue needs a problem statement and an intended solution, written before code is written.** Not after the fact as documentation — the approach gets written down first, so the author can weigh in on the plan before implementation time is spent on it. Use the issue template (`.github/ISSUE_TEMPLATE/task.md`).
