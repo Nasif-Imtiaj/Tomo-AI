@@ -27,6 +27,10 @@ local.properties
 *.log
 .DS_Store
 
+# Raw design-handoff archives - extracted into design/handoff/ and tracked
+# there instead, since a zip isn't reviewable in a PR diff.
+*.zip
+
 # Android Studio generated files and folders
 captures/
 .externalNativeBuild/

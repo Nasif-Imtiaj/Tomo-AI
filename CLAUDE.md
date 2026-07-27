@@ -15,7 +15,8 @@ Local-first Android task agent (Kotlin/Compose). Full plan: `ROADMAP.md` (techno
 | UI | Jetpack Compose + Material 3 |
 | Language | Kotlin 2.3.x, Compose Compiler Gradle plugin |
 | DI | Hilt (2.59+, AGP 9-compatible) |
-| DB | Room 2.7.x stable, via KSP (not kapt) |
+| Data store / sync | Cloud Firestore (`firebase-firestore-ktx`) — replaces Room, see ROADMAP.md cross-device sync addendum |
+| Auth | Firebase Auth, Google Sign-In primary |
 | Async | Coroutines + Flow |
 | Exact reminders | AlarmManager (`setExactAndAllowWhileIdle`), gated on `canScheduleExactAlarms()` |
 | Reboot rescheduling / non-critical work | WorkManager |
@@ -32,9 +33,9 @@ Local-first Android task agent (Kotlin/Compose). Full plan: `ROADMAP.md` (techno
 
 ```
 com.nidev.tomoai/
-├── presentation/   Compose screens, ViewModels, StateFlow UI state
-├── domain/         Pure Kotlin — Task, Recurrence, Priority, use cases, repository interfaces
-├── data/           Room, TaskRepositoryImpl, AlarmScheduler/BootCompletedReceiver, AgentClient
+├── presentation/   today/, groups/, components/ — Compose screens, ViewModels, StateFlow UI state
+├── domain/         Pure Kotlin — Group, ChecklistItem (sealed: Task/LinkItem), use cases, repository interfaces
+├── data/           firestore/, repository/, alarm/, agent/ — Firestore, AlarmScheduler/BootCompletedReceiver, AgentClient, Auth
 └── di/             Hilt modules
 ```
 
@@ -44,10 +45,10 @@ com.nidev.tomoai/
 
 ## Non-negotiables
 
-1. **Never trust LLM output blindly.** Validate every field from the `create_task` tool response (date parses and is in a sane range, recurrence/priority are valid enum values, title is non-empty and bounded) before it touches Room. Validation failure is a normal path with a test, not a crash.
-2. **Offline-first is a hard boundary.** The only network call anywhere in the app is the agent parse at task-creation time. Viewing, editing, completing, and notifying never touch the network. If a change would violate this, stop and flag it rather than implementing it.
+1. **Never trust LLM output blindly.** Validate every field from the `create_task` tool response (date parses and is in a sane range, recurrence/priority are valid enum values, title is non-empty and bounded) before it touches Firestore. Validation failure is a normal path with a test, not a crash.
+2. **Offline-first is a hard boundary — redefined for Firestore.** Reading, adding, editing, completing, and notifying must never wait on a network call, even though Firestore syncs in the background when available. The guarantee is "always usable with no network," not "zero network calls ever." If a change would block the UI on network, stop and flag it rather than implementing it.
 3. **Exact alarms are permissioned and can be denied or revoked.** Always check `canScheduleExactAlarms()` before scheduling; degrade to a WorkManager-based inexact reminder with a visible in-app notice rather than silently dropping it.
-4. **Never block main thread.** Room, AlarmManager scheduling, and the API call are all off `Main` via coroutines — no exceptions for "small" work.
+4. **Never block main thread.** Firestore calls, AlarmManager scheduling, and the API call are all off `Main` via coroutines — no exceptions for "small" work.
 5. **Secrets never ship unprotected.** API key comes from `local.properties` → `BuildConfig`, is never logged (not even at `DEBUG`/`BASIC` interceptor level in release builds), and is never committed.
 6. **On agent parse failure (network, timeout, malformed response, validation failure), fall back to the manual entry form pre-filled with the raw text.** Never fail silently, never crash.
 
@@ -74,4 +75,4 @@ These rules govern how every task gets worked on, not just how the code is writt
 
 ## Current status
 
-Foundation stage — Week 1 of the roadmap. Gradle skeleton exists (`com.nidev.tomoai`, AGP 9.0.1) but Compose/Hilt/Room are not yet wired in. See `ROADMAP.md` §3 for the exact Week 1 setup checklist. Update this section as milestones complete.
+Foundation stage — Week 1 of the roadmap. Issue #1 (compileSdk 37 / targetSdk 36) is merged; Compose/Hilt/Firestore are not yet wired in. Cross-device sync (Firebase) was adopted 2026-07-25 — see `ROADMAP.md`'s addendum — which replaces Room from the original Week 1 plan; issue #4 and the tracker still need updating to match. See `ROADMAP.md` §3 for the rest of the Week 1 setup checklist (Room references there are stale pending that update). Update this section as milestones complete.

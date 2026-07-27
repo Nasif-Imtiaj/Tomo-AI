@@ -27,7 +27,7 @@ Each row is a real decision with an alternative that was considered and rejected
 | UI toolkit | Jetpack Compose + Material 3 | XML/View system is legacy-maintenance territory now; Compose is what a 2026 reviewer expects, and it maps cleanly onto unidirectional state from ViewModels. The project currently has no Compose dependency wired up — that's the first thing Week 1 adds. |
 | Language / compiler | Kotlin 2.3.x with the Compose Compiler Gradle plugin | Since Kotlin 2.0, the Compose compiler ships inside the Kotlin repo and versions in lockstep with the Kotlin version, which removes the old Compose-to-Kotlin compatibility-matrix problem entirely. AGP 9.0 (already in this project) enables built-in Kotlin support, so the standalone `org.jetbrains.kotlin.android` plugin is no longer required. |
 | DI | Hilt | Compile-time-safe, the de facto standard for Android, and it removes a whole class of manual-wiring bugs that a reviewer will notice in a portfolio piece. Koin was considered — it's simpler to bootstrap but is runtime service-location, which is a weaker signal for "I understand DI" than Hilt's generated graph. Pin to Hilt 2.59+ specifically, since 2.59 is the first line whose Gradle plugin supports AGP 9 (this project is already on AGP 9.0.1). |
-| Local DB | Room 2.7.x (stable channel) | Room 3.0 shipped in March 2026 with Kotlin Multiplatform support and all-suspend APIs, but it's a young major version with a smaller support surface, and this app has no multiplatform target — the KMP rewrite buys nothing here. Room 2.x is now in maintenance mode (bug fixes only, no new features) but that's exactly what you want under a single-entity, single-module app: stability over churn. Use KSP, not kapt, for the annotation processor — kapt is deprecated and materially slower. |
+| Data store / sync | Cloud Firestore (Firebase), via `firebase-firestore-ktx` | **Superseded, see the cross-device sync addendum at the bottom of this document.** Originally planned as Room 2.7.x for a local-only app; replaced once phone+web sync became a requirement, since Firestore's own offline persistence does the "works with no network" job natively across Android, iOS, and Web, without a separate custom sync layer on top of Room. |
 | Async | Kotlin Coroutines + Flow | Room and WorkManager both expose first-class coroutine/Flow APIs, so this isn't really a choice — it's what the rest of the stack assumes. |
 | Reminders (exact) | `AlarmManager` with `setExactAndAllowWhileIdle`, gated behind a runtime `canScheduleExactAlarms()` check | As of Android 14 (and unchanged through 2026), `SCHEDULE_EXACT_ALARM` is **denied by default** for apps targeting API 33+; it must be granted by the user via Settings (`ACTION_REQUEST_SCHEDULE_EXACT_ALARM`), and Play policy restricts the always-granted `USE_EXACT_ALARM` permission to apps whose *core function* is alarms/calendaring. A task app arguably qualifies, but treat that as a judgment call to revisit at Week 3, not an assumption baked into the manifest. Either way, the app must degrade gracefully when exact-alarm permission is absent. |
 | Reminders (fallback / non-critical) | `WorkManager` for reboot-time rescheduling batch work and any non-time-critical background work | WorkManager doesn't guarantee exact timing, so it's wrong for the reminder firing itself, but it's the right tool for "reschedule all pending alarms after boot" and future sync/cleanup jobs — it's durable across process death and battery-optimization-aware in a way a raw `BroadcastReceiver` scheduling loop isn't. |
@@ -80,20 +80,22 @@ Clean Architecture, three layers, one Gradle module (`:app`) to start — split 
 ```
 com.nidev.tomoai/
 ├── presentation/        Compose screens, ViewModels, UI state (StateFlow)
-│   ├── tasklist/
-│   ├── addtask/
-│   └── components/
+│   ├── today/           Today/Tomorrow reminder view, cross-Group
+│   ├── groups/          Group chip rail + selected Group's checklist panel
+│   └── components/      Shared composables (checklist rows, dialogs)
 ├── domain/               Pure Kotlin, no Android imports
-│   ├── model/            Task, Recurrence, Priority
-│   ├── usecase/          AddTask, CompleteTask, ScheduleReminder, ParseTaskFromText
-│   └── repository/       TaskRepository interface
+│   ├── model/            Group, ChecklistItem (sealed: Task / LinkItem)
+│   ├── usecase/          AddItem, CompleteItem, ScheduleReminder, ParseItemFromText
+│   └── repository/       GroupRepository / TaskRepository interfaces
 ├── data/
-│   ├── local/            Room entities, DAO, AppDatabase
-│   ├── repository/       TaskRepositoryImpl
+│   ├── firestore/        Firestore document models, converters, listeners
+│   ├── repository/       Repository implementations wrapping Firestore
 │   ├── alarm/            AlarmScheduler, BootCompletedReceiver, ReminderReceiver
 │   └── agent/            AgentClient, tool-schema DTOs, response validation
 └── di/                   Hilt modules
 ```
+
+(Renamed from an earlier draft of this diagram: `tasklist`/`addtask` → `today`/`groups` to match the Today/Groups design handoff, and `data/local` → `data/firestore` to match the Firebase decision in the cross-device sync addendum. The package skeleton on disk now matches this.)
 
 The rule that matters: `domain/` never imports `android.*`. That's what makes `ParseTaskFromText` and the other use cases testable on the plain JVM without Robolectric or an emulator, and it's an easy thing for a reviewer to verify by grepping imports.
 
@@ -125,9 +127,9 @@ README with architecture diagram, the AlarmManager-vs-WorkManager rationale, the
 
 ## 6. Best practices to hold the line on
 
-**Never trust the LLM output blindly.** Every field from the `create_task` tool call gets validated before it touches Room: `due_at` must parse as a valid ISO-8601 datetime and not be absurdly far in the past/future, `recurrence` and `priority` must be one of the enum values, `title` must be non-empty and length-bounded. Treat validation failure as a normal, expected code path with a test for it, not an edge case.
+**Never trust the LLM output blindly.** Every field from the `create_task` tool call gets validated before it touches the data store: `due_at` must parse as a valid ISO-8601 datetime and not be absurdly far in the past/future, `recurrence` and `priority` must be one of the enum values, `title` must be non-empty and length-bounded. Treat validation failure as a normal, expected code path with a test for it, not an edge case.
 
-**Offline-first is a boundary, not a slogan.** The only network call in the entire app is the agent parse at task-creation time. Check that before writing any screen: if a feature needs network to *view* or *edit* an existing task, that's a bug, not a design choice.
+**Offline-first is a boundary, not a slogan — see the cross-device sync addendum for how this definition evolved.** Reading, adding, completing, and getting reminders must never wait on a network call, even with Firestore in the picture. If a feature needs an active network connection to *view* or *edit* an existing task, that's a bug, not a design choice — sync happening in the background when a connection exists is fine; the UI blocking on it is not.
 
 **Exact alarms are a scarce, user-granted resource.** Check `canScheduleExactAlarms()` before scheduling, handle the case where the user revokes it later (listen for the permission-changed broadcast where applicable), and never assume the manifest permission alone is sufficient — Android 14+ denies it by default even when declared.
 
@@ -157,4 +159,23 @@ README with architecture diagram, the AlarmManager-vs-WorkManager rationale, the
 - Original product plan: `local-task-agent-plan.md`
 - This roadmap: `ROADMAP.md`
 - Claude Code project instructions: `CLAUDE.md`
+- Learning resources: `LEARNING_RESOURCES.md`, self-contained study docs: `study/`
+- Design concept brief (handoff prompt used to produce the design below): `DESIGN_CONCEPT.md`
+- Today/Groups design handoff spec + interactive prototype: `design/handoff/`
+
+---
+
+## Addendum (2026-07-25) — cross-device sync via Firebase
+
+**Decision:** the original plan was Android-only and local-only (Room, zero background network). That's now expanded — the app needs to be usable from phone and web with the same data. Rather than a fully custom backend (API server + database + hosting + auth + sync logic + a separate web frontend to build from scratch), adopt **Firebase**: Cloud Firestore for data, Firebase Auth for identity. This is a backend-as-a-service, not a custom backend — there's no server to write or host. Reasoning: Firestore's Android and iOS SDKs persist data offline *by default*, and its Web SDK supports offline persistence too (opt-in, Chrome/Safari/Firefox) — so "offline-first, syncs when available" is close to what Firestore already does natively, rather than something to build on top of a generic database. The free (Spark) tier covers a single-user personal app comfortably — 50K reads / 20K writes / 1GB storage per day, and free auth up to 50K monthly users.
+
+**This replaces Room, it doesn't sit alongside it.** Running Room as the local store *and* a separate sync engine to Firestore would mean two sources of truth and custom conflict-resolution logic — exactly the custom-backend-shaped work Firebase was chosen to avoid. Firestore's own local cache does that job. Practically: `TaskRepositoryImpl` wraps Firestore queries/listeners (via `firebase-firestore-ktx`'s `.snapshots()`, which exposes a `Flow`) instead of a Room DAO. `AlarmManager` scheduling reads due dates from that same local Firestore cache, so it keeps working with the device fully offline — the read is local either way, only the mechanism changed.
+
+**This changes the offline-first non-negotiable.** It no longer means "the only network call is the agent parse" — there's now background sync traffic too. What it means instead, and what actually matters for the user: *the app is always fully usable with no network — reading, adding, completing, and getting reminders never wait on a network call — and sync to other devices happens transparently whenever a connection is available.* Same UX guarantee, different mechanism. Update `CLAUDE.md` non-negotiable #2 to reflect this.
+
+**Auth:** Firebase Auth, Google Sign-In as the primary method (one-tap on Android, simple on web, no passwords to manage). Tasks get scoped per-user (`ownerId` field), enforced by Firestore security rules (`request.auth.uid == resource.data.ownerId`) — this is the access-control layer a custom backend would otherwise need middleware for.
+
+**Web client:** a lightweight React + Vite single-page app talking directly to Firestore/Auth via the Firebase Web SDK — no separate API server needed, since Firestore's security rules *are* the backend logic. Hostable free on Firebase Hosting. Deliberately not Next.js/a full framework — there's no server-rendering need here, it's a thin client over Firestore, same as the Android app conceptually is.
+
+**Impact on the existing tracker:** issue #4 ("Wire up Room + KSP, stub Task entity and AppDatabase") needs to be edited to instead cover Firebase/Firestore setup — Room work hadn't started yet, so nothing is wasted. New issues/milestones for Firebase Auth, the Firestore data model + security rules, and the web client still need to be scoped and added to the tracker as a follow-up.
 - Learning resources for every technology above: `LEARNING_RESOURCES.md`
