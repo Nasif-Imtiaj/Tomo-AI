@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/classical-462eac22-2062-4093-b511-b9b0057aaa6e/styles.css">
+  <script src="_ds/classical-462eac22-2062-4093-b511-b9b0057aaa6e/_ds_bundle.js"></script>
+  <style>
+    body{margin:0}
+    a{color:var(--color-accent)}
+    a:hover{color:var(--color-accent-700)}
+    input:focus,textarea:focus,button:focus{outline:none}
+  </style>
+</helmet>
+<div style="min-height:100vh;display:flex;align-items:flex-start;justify-content:center;gap:40px;padding:56px 24px;background:#eae7e2;font-family:var(--font-body, Lora, serif);box-sizing:border-box">
+  <div style="width:220px;flex-shrink:0;position:sticky;top:56px;display:flex;flex-direction:column;gap:16px">
+    <div>
+      <div style="font:600 11px/1.3 var(--font-heading, serif);letter-spacing:0.08em;text-transform:uppercase;color:#8a8378">Design concept</div>
+      <h3 style="margin:2px 0 0;font-family:var(--font-heading, serif);font-size:26px;color:#201f1d">Tomo AI</h3>
+    </div>
+    <p style="font-size:13px;line-height:1.5;color:#6b6560;margin:0">Tap the tabs, the + button, or a Group card to explore. Try pasting a link, or typing something vague to see the fallback form.</p>
+    <button onClick="{{ toggleTheme }}" style="display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:600 13px var(--font-heading, serif);color:#201f1d;background:#fff;border:1px solid rgba(32,31,29,0.16);border-radius:6px;padding:8px 14px;cursor:pointer">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <span>{{ themeLabel }}</span>
+    </button>
+  </div>
+
+  <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" dark="{{ isDark }}" hint-size="412px,892px">
+    <div style="width:100%;height:100%;{{ cssVars }};background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+      <!-- TODAY SCREEN -->
+      <sc-if value="{{ showToday }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;overflow-y:auto;padding:20px 20px 8px">
+          <h4 style="margin:4px 0 18px;font-size:26px">Today</h4>
+          <sc-if value="{{ todayEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 16px">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11 M9 11l3 3L22 4"></path></svg>
+              <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:18px">All clear for today and tomorrow</div>
+              <p style="margin:0;font-size:13px;color:color-mix(in srgb, var(--color-text) 60%, transparent);max-width:230px">Nothing's due yet. Type or paste something whenever it's on your mind.</p>
+              <button class="btn btn-primary" onClick="{{ openQuickAdd }}" style="margin-top:6px">Add something</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ todayEmpty }}" hint-placeholder-val="{{ true }}">
+          </sc-if>
+          <sc-if value="{{ showTodaySections }}" hint-placeholder-val="{{ true }}">
+            <h6 style="margin:0 0 6px;color:var(--color-accent)">Today</h6>
+            <hr class="hr" style="margin:0 0 4px">
+            <sc-for list="{{ todayItems }}" as="item" hint-placeholder-count="2">
+              <sc-if value="{{ item.isTask }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--color-divider);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <div style="flex:1;min-width:0;text-decoration:{{ item.deco }};font-size:15px">{{ item.title }}</div>
+                  <span class="tag" style="background:{{ item.groupTint }};color:{{ item.groupColor }};flex-shrink:0">{{ item.groupName }}</span>
+                  <sc-if value="{{ item.time }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent);flex-shrink:0">{{ item.time }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ item.isLink }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 10px;margin:8px 0;border:1px solid var(--color-divider);border-radius:var(--radius-md);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;margin-top:1px;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0"><path d="M9 17H7a5 5 0 0 1 0-10h2 M15 7h2a5 5 0 1 1 0 10h-2 M8 12h8"></path></svg>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;text-decoration:{{ item.deco }}">{{ item.title }}</div>
+                    <div style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent);margin-top:2px">{{ item.domain }}</div>
+                  </div>
+                  <span class="tag" style="background:{{ item.groupTint }};color:{{ item.groupColor }};flex-shrink:0">{{ item.groupName }}</span>
+                </div>
+              </sc-if>
+            </sc-for>
+
+            <h6 style="margin:20px 0 6px;color:var(--color-accent)">Tomorrow</h6>
+            <hr class="hr" style="margin:0 0 4px">
+            <sc-for list="{{ tomorrowItems }}" as="item" hint-placeholder-count="1">
+              <sc-if value="{{ item.isTask }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--color-divider);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <div style="flex:1;min-width:0;text-decoration:{{ item.deco }};font-size:15px">{{ item.title }}</div>
+                  <span class="tag" style="background:{{ item.groupTint }};color:{{ item.groupColor }};flex-shrink:0">{{ item.groupName }}</span>
+                  <sc-if value="{{ item.time }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:12px;color:color-mix(in srgb, var(--color-text) 55%, transparent);flex-shrink:0">{{ item.time }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ item.isLink }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 10px;margin:8px 0;border:1px solid var(--color-divider);border-radius:var(--radius-md);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;margin-top:1px;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0"><path d="M9 17H7a5 5 0 0 1 0-10h2 M15 7h2a5 5 0 1 1 0 10h-2 M8 12h8"></path></svg>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;text-decoration:{{ item.deco }}">{{ item.title }}</div>
+                    <div style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent);margin-top:2px">{{ item.domain }}</div>
+                  </div>
+                  <span class="tag" style="background:{{ item.groupTint }};color:{{ item.groupColor }};flex-shrink:0">{{ item.groupName }}</span>
+                </div>
+              </sc-if>
+            </sc-for>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- GROUPS SCREEN: scrollable chip rail on top switches which group's panel shows below -->
+      <sc-if value="{{ showGroups }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px;flex-shrink:0">
+            <h4 style="margin:4px 0">Groups</h4>
+            <button class="btn btn-ghost" onClick="{{ openModalNewGroup }}" style="gap:6px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 12v4 M10 14h4"></path></svg>
+              New Group
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;overflow-x:auto;padding:0 20px 14px;flex-shrink:0">
+            <sc-for list="{{ groupsWithCounts }}" as="g" hint-placeholder-count="4">
+              <div onClick="{{ g.open }}" style="flex-shrink:0;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:20px;border:1.5px solid {{ g.chipBorder }};background:{{ g.chipBg }};color:{{ g.chipText }};cursor:pointer;white-space:nowrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ g.iconPath }}"></path></svg>
+                <span style="font-size:13.5px;font-family:var(--font-heading);font-weight:var(--font-heading-weight)">{{ g.name }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:4px 20px 8px;border-top:1px solid var(--color-divider)">
+            <div style="display:flex;align-items:center;gap:8px;padding:14px 0 6px">
+              <div style="width:30px;height:30px;border-radius:50%;background:{{ selectedGroup.tint }};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ selectedGroup.color }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ selectedGroup.iconPath }}"></path></svg>
+              </div>
+              <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:17px">{{ selectedGroup.name }}</div>
+              <div style="font-size:11.5px;color:color-mix(in srgb, var(--color-text) 55%, transparent);margin-left:auto">{{ selectedGroup.countLabel }}</div>
+            </div>
+            <sc-if value="{{ selectedGroup.itemsEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 12px">
+                <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:16px">Nothing here yet</div>
+                <p style="margin:0;font-size:12.5px;color:color-mix(in srgb, var(--color-text) 60%, transparent);max-width:220px">Add a task or paste a link below to get started.</p>
+              </div>
+            </sc-if>
+            <sc-for list="{{ selectedGroup.items }}" as="item" hint-placeholder-count="2">
+              <sc-if value="{{ item.isTask }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--color-divider);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <div style="flex:1;min-width:0;text-decoration:{{ item.deco }};font-size:14.5px">{{ item.title }}</div>
+                  <sc-if value="{{ item.dueLabel }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:11.5px;color:color-mix(in srgb, var(--color-text) 55%, transparent);flex-shrink:0">{{ item.dueLabel }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ item.isLink }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 9px;margin:8px 0;border:1px solid var(--color-divider);border-radius:var(--radius-md);opacity:{{ item.rowOpacity }}">
+                  <div onClick="{{ item.toggle }}" style="width:20px;height:20px;flex-shrink:0;margin-top:1px;border-radius:5px;border:1.5px solid var(--color-accent);background:{{ item.checkBg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <sc-if value="{{ item.done }}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </div>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0"><path d="M9 17H7a5 5 0 0 1 0-10h2 M15 7h2a5 5 0 1 1 0 10h-2 M8 12h8"></path></svg>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:13.5px;text-decoration:{{ item.deco }}">{{ item.title }}</div>
+                    <div style="font-size:11px;color:color-mix(in srgb, var(--color-text) 55%, transparent);margin-top:2px">{{ item.domain }}</div>
+                    <sc-if value="{{ item.note }}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size:11.5px;margin-top:4px;color:var(--color-accent-700)">{{ item.note }}</div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-for>
+            <div style="display:flex;gap:8px;margin:10px 0 4px">
+              <input class="input" placeholder="Type a task, or paste a link…" value="{{ expandedQuickAddText }}" onChange="{{ setExpandedQuickAddText }}" onKeyDown="{{ onExpandedKeyDown }}" style="flex:1;font-size:13px"></input>
+              <button class="btn btn-primary btn-icon" onClick="{{ submitExpandedQuickAdd }}" style="width:36px;height:36px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M5 12h14"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- BOTTOM TABS + FAB -->
+      <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute;right:16px;bottom:78px;z-index:5">
+          <button onClick="{{ openQuickAdd }}" style="width:52px;height:52px;border-radius:16px;border:none;background:var(--color-accent);color:var(--color-bg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-md)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M5 12h14"></path></svg>
+          </button>
+        </div>
+        <div style="flex-shrink:0;display:flex;border-top:1px solid var(--color-divider);background:var(--color-bg)">
+          <div onClick="{{ setTabToday }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;cursor:pointer;color:{{ todayTabColor }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11 M9 11l3 3L22 4"></path></svg>
+            <span style="font-size:11px;font-family:var(--font-heading);font-weight:var(--font-heading-weight)">Today</span>
+          </div>
+          <div onClick="{{ setTabGroups }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;cursor:pointer;color:{{ groupsTabColor }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span style="font-size:11px;font-family:var(--font-heading);font-weight:var(--font-heading-weight)">Groups</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- MODAL: NEW GROUP -->
+      <sc-if value="{{ modalIsNewGroup }}" hint-placeholder-val="{{ false }}">
+        <div class="dialog-backdrop" style="position:absolute">
+          <div class="dialog">
+            <div class="dialog-title">New Group</div>
+            <div class="field">
+              <label>Name</label>
+              <input class="input" placeholder="e.g. Study" value="{{ newGroupName }}" onChange="{{ setNewGroupName }}"></input>
+            </div>
+            <div class="field">
+              <label>Icon</label>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{ iconOptionsFull }}" as="opt" hint-placeholder-count="5">
+                  <div onClick="{{ opt.select }}" style="width:36px;height:36px;border-radius:8px;border:1.5px solid {{ opt.borderColor }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--color-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ opt.path }}"></path></svg>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="field">
+              <label>Color</label>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{ colorOptionsFull }}" as="opt" hint-placeholder-count="5">
+                  <div onClick="{{ opt.select }}" style="width:30px;height:30px;border-radius:50%;background:{{ opt.key }};box-shadow:{{ opt.ring }};cursor:pointer"></div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-secondary" onClick="{{ closeModal }}">Cancel</button>
+              <button class="btn btn-primary" disabled="{{ newGroupCreateDisabled }}" onClick="{{ submitNewGroup }}">Create</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- MODAL: QUICK ADD -->
+      <sc-if value="{{ modalIsQuickAdd }}" hint-placeholder-val="{{ false }}">
+        <div class="dialog-backdrop" style="position:absolute">
+          <div class="dialog">
+            <div class="dialog-title">Add to Tomo</div>
+            <div class="field">
+              <label>Task or link</label>
+              <textarea class="input" placeholder="Type a task, or paste a link…" value="{{ quickAddText }}" onChange="{{ setQuickAddText }}"></textarea>
+            </div>
+            <div class="field">
+              <label>Add to</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ quickAddGroupOptions }}" as="opt" hint-placeholder-count="4">
+                  <div class="tag" onClick="{{ opt.select }}" style="cursor:pointer;border:1px solid {{ opt.borderColor }};background:{{ opt.bg }};color:{{ opt.textColor }};padding:6px 12px;font-size:12px">{{ opt.name }}</div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-secondary" onClick="{{ closeModal }}">Cancel</button>
+              <button class="btn btn-primary" disabled="{{ quickAddDisabled }}" onClick="{{ submitQuickAdd }}">Add</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- MODAL: PARSE FAILURE -->
+      <sc-if value="{{ modalIsParseFailure }}" hint-placeholder-val="{{ false }}">
+        <div class="dialog-backdrop" style="position:absolute">
+          <div class="dialog">
+            <div class="dialog-title">Let's fill in the details</div>
+            <p class="dialog-body">I couldn't quite parse that — here's what you typed. Fill in the rest and I'll save it.</p>
+            <div class="field">
+              <label>Title</label>
+              <input class="input" value="{{ parseDraft.title }}" onChange="{{ setParseTitle }}"></input>
+            </div>
+            <div class="field">
+              <label>Group</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ parseGroupOptions }}" as="opt" hint-placeholder-count="4">
+                  <div class="tag" onClick="{{ opt.select }}" style="cursor:pointer;border:1px solid {{ opt.borderColor }};background:{{ opt.bg }};color:{{ opt.textColor }};padding:6px 12px;font-size:12px">{{ opt.name }}</div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="field">
+              <label>Due</label>
+              <div style="display:flex;gap:6px">
+                <sc-for list="{{ parseDayOptions }}" as="opt" hint-placeholder-count="3">
+                  <div class="tag" onClick="{{ opt.select }}" style="cursor:pointer;border:1px solid {{ opt.borderColor }};background:{{ opt.bg }};color:{{ opt.textColor }};padding:6px 12px;font-size:12px">{{ opt.label }}</div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="field">
+              <label>Time (optional)</label>
+              <input class="input" placeholder="e.g. 3:00 PM" value="{{ parseDraft.time }}" onChange="{{ setParseTime }}"></input>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-secondary" onClick="{{ closeModal }}">Cancel</button>
+              <button class="btn btn-primary" disabled="{{ parseSaveDisabled }}" onClick="{{ submitParseDraft }}">Save Task</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:900,&quot;height&quot;:950},&quot;initialTab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;today&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;today&quot;,&quot;groups&quot;],&quot;section&quot;:&quot;Prototype&quot;},&quot;initialTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;section&quot;:&quot;Prototype&quot;},&quot;demoDataset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;seeded&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;seeded&quot;,&quot;empty&quot;],&quot;section&quot;:&quot;Prototype&quot;}}">
+const ICON_PATHS = {
+  book: "M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z",
+  briefcase: "M3 7h18v13H3z M16 20V5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v15",
+  grad: "M2 10l10-5 10 5-10 5z M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 20c0-4 4-6 8-6s8 2 8 6",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+};
+const COLORS = ['#b68235', '#6b7a4f', '#b6572f', '#4f6a7a', '#7a4f6a'];
+const ICONS = ['book', 'briefcase', 'grad', 'user', 'folder'];
+
+const LIGHT_VARS = {
+  '--color-bg': '#f3f2f2', '--color-surface': '#eae9e9', '--color-text': '#201f1d',
+  '--color-accent': '#b68235', '--color-accent-2': '#ac803e',
+  '--color-divider': 'rgba(32,31,29,0.16)',
+  '--color-neutral-100': '#f8f4f4', '--color-neutral-200': '#eae7e7', '--color-neutral-300': '#d7d3d3',
+  '--color-neutral-400': '#bab6b6', '--color-neutral-500': '#9b9797', '--color-neutral-600': '#7d7979',
+  '--color-neutral-700': '#605d5d', '--color-neutral-800': '#444141', '--color-neutral-900': '#2d2b2b',
+  '--color-accent-100': '#fff3e4', '--color-accent-200': '#ffe3bf', '--color-accent-300': '#facb8d',
+  '--color-accent-400': '#e1ad66', '--color-accent-500': '#c28d41', '--color-accent-600': '#a06f24',
+  '--color-accent-700': '#7d5411', '--color-accent-800': '#5a3b0a', '--color-accent-900': '#3a270d',
+  '--shadow-sm': '0 1px 2px rgba(45,43,43,0.14)', '--shadow-md': '0 3px 10px rgba(45,43,43,0.16)',
+};
+const DARK_VARS = {
+  '--color-bg': '#211f1c', '--color-surface': '#2b2825', '--color-text': '#f1ede7',
+  '--color-accent': '#c99552', '--color-accent-2': '#c2914f',
+  '--color-divider': 'rgba(241,237,231,0.16)',
+  '--color-neutral-100': '#2d2b2b', '--color-neutral-200': '#444141', '--color-neutral-300': '#605d5d',
+  '--color-neutral-400': '#7d7979', '--color-neutral-500': '#9b9797', '--color-neutral-600': '#bab6b6',
+  '--color-neutral-700': '#d7d3d3', '--color-neutral-800': '#eae7e7', '--color-neutral-900': '#f8f4f4',
+  '--color-accent-100': '#3a270d', '--color-accent-200': '#5a3b0a', '--color-accent-300': '#7d5411',
+  '--color-accent-400': '#a06f24', '--color-accent-500': '#c28d41', '--color-accent-600': '#e1ad66',
+  '--color-accent-700': '#facb8d', '--color-accent-800': '#ffe3bf', '--color-accent-900': '#fff3e4',
+  '--shadow-sm': '0 1px 2px rgba(0,0,0,0.4)', '--shadow-md': '0 3px 10px rgba(0,0,0,0.45)',
+};
+
+function seedGroups() {
+  return [
+    { id: 'study', name: 'Study', icon: 'book', color: '#6b7a4f', items: [
+      { id: 's1', kind: 'task', title: 'Finish problem set 4', done: false, day: 'today', time: '6:00 PM' },
+      { id: 's2', kind: 'link', title: 'Intro to Algorithms', domain: 'coursera.org', note: 'Module 3 due Friday', done: false, day: null, time: null },
+      { id: 's3', kind: 'task', title: 'Read chapter 7', done: true, day: null, time: null },
+    ]},
+    { id: 'jobs', name: 'Jobs', icon: 'briefcase', color: '#b6572f', items: [
+      { id: 'j1', kind: 'link', title: 'Senior Product Designer — Anthropic', domain: 'greenhouse.io', note: 'Deadline mentioned: Dec 1', done: false, day: null, time: null },
+      { id: 'j2', kind: 'task', title: 'Update resume', done: false, day: 'today', time: null },
+      { id: 'j3', kind: 'task', title: 'Follow up with recruiter', done: true, day: 'today', time: null },
+    ]},
+    { id: 'phds', name: 'PhDs', icon: 'grad', color: '#4f6a7a', items: [
+      { id: 'p1', kind: 'link', title: 'PhD in Cognitive Science', domain: 'gradschool.mit.edu', note: 'App fee waiver deadline Nov 15', done: false, day: null, time: null },
+      { id: 'p2', kind: 'task', title: 'Request recommendation letters', done: false, day: 'tomorrow', time: null },
+    ]},
+    { id: 'personal', name: 'Personal', icon: 'user', color: '#7a4f6a', items: [
+      { id: 'pe1', kind: 'task', title: 'Call the dentist', done: false, day: 'today', time: '2:30 PM' },
+      { id: 'pe2', kind: 'task', title: 'Renew passport', done: false, day: 'tomorrow', time: null },
+      { id: 'pe3', kind: 'task', title: 'Buy birthday gift for Sam', done: true, day: null, time: null },
+    ]},
+    { id: 'travel', name: 'Travel', icon: 'folder', color: '#b68235', items: [] },
+  ];
+}
+function emptyGroups() {
+  return seedGroups().map(g => ({ ...g, items: [] }));
+}
+
+class Component extends DCLogic {
+  state = {
+    theme: 'light',
+    tab: 'today',
+    modal: null,
+    expandedGroupId: null,
+    quickAddText: '',
+    quickAddGroupId: null,
+    expandedQuickAddText: '',
+    parseDraft: { title: '', groupId: null, day: '', time: '' },
+    newGroupName: '',
+    newGroupIcon: 'book',
+    newGroupColor: '#b68235',
+    groups: seedGroups(),
+  };
+
+  componentDidMount() {
+    const updates = {};
+    if (this.props.initialTab) updates.tab = this.props.initialTab;
+    if (this.props.initialTheme) updates.theme = this.props.initialTheme;
+    if (this.props.demoDataset === 'empty') updates.groups = emptyGroups();
+    const groups = updates.groups || this.state.groups;
+    updates.expandedGroupId = groups[0] ? groups[0].id : null;
+    if (Object.keys(updates).length) this.setState(updates);
+  }
+
+  toggleTheme = () => this.setState(s => ({ theme: s.theme === 'light' ? 'dark' : 'light' }));
+  setTab = (tab) => this.setState(s => ({
+    tab, modal: null,
+    expandedGroupId: (tab === 'groups' && !s.expandedGroupId && s.groups[0]) ? s.groups[0].id : s.expandedGroupId,
+  }));
+  openGroup = (id) => this.setState({ expandedGroupId: id, expandedQuickAddText: '' });
+  openModal = (modal) => this.setState({ modal });
+  closeModal = () => this.setState({
+    modal: null, quickAddText: '',
+    parseDraft: { title: '', groupId: null, day: '', time: '' },
+  });
+  openQuickAdd = () => this.setState(s => ({
+    modal: 'quickAdd', quickAddText: '',
+    quickAddGroupId: s.expandedGroupId || (s.groups[0] && s.groups[0].id),
+  }));
+  setQuickAddText = (v) => this.setState({ quickAddText: v });
+
+  parseInput(text) {
+    const t = text.trim();
+    const urlRe = /^(https?:\/\/)?(www\.)?[a-z0-9-]+\.[a-z]{2,}(\/[^\s]*)?$/i;
+    if (urlRe.test(t)) {
+      const domain = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0];
+      return { type: 'link', domain };
+    }
+    if (/tomorrow/i.test(t)) return { type: 'task', day: 'tomorrow', time: null };
+    if (/(today|tonight)/i.test(t)) return { type: 'task', day: 'today', time: null };
+    const m = t.match(/(\d{1,2}(:\d{2})?\s?(am|pm))/i);
+    if (m) return { type: 'task', day: 'today', time: m[1].toUpperCase().replace(/\s+/g, ' ') };
+    return { type: 'fail' };
+  }
+
+  addItemToGroup(groupId, item) {
+    this.setState(s => ({
+      groups: s.groups.map(g => (g.id === groupId ? { ...g, items: [...g.items, item] } : g)),
+    }));
+  }
+
+  submitQuickAdd = () => {
+    const { quickAddText, quickAddGroupId } = this.state;
+    if (!quickAddText.trim() || !quickAddGroupId) return;
+    const parsed = this.parseInput(quickAddText);
+    if (parsed.type === 'fail') {
+      this.setState({ modal: 'parseFailure', parseDraft: { title: quickAddText.trim(), groupId: quickAddGroupId, day: '', time: '' } });
+      return;
+    }
+    const id = 'i' + Date.now();
+    if (parsed.type === 'link') {
+      this.addItemToGroup(quickAddGroupId, { id, kind: 'link', title: parsed.domain, domain: parsed.domain, note: '', done: false, day: null, time: null });
+    } else {
+      this.addItemToGroup(quickAddGroupId, { id, kind: 'task', title: quickAddText.trim(), done: false, day: parsed.day, time: parsed.time });
+    }
+    this.closeModal();
+  };
+
+  submitExpandedQuickAdd = () => {
+    const { expandedQuickAddText, expandedGroupId } = this.state;
+    if (!expandedQuickAddText.trim() || !expandedGroupId) return;
+    const parsed = this.parseInput(expandedQuickAddText);
+    if (parsed.type === 'fail') {
+      this.setState({ modal: 'parseFailure', parseDraft: { title: expandedQuickAddText.trim(), groupId: expandedGroupId, day: '', time: '' }, expandedQuickAddText: '' });
+      return;
+    }
+    const id = 'i' + Date.now();
+    if (parsed.type === 'link') {
+      this.addItemToGroup(expandedGroupId, { id, kind: 'link', title: parsed.domain, domain: parsed.domain, note: '', done: false, day: null, time: null });
+    } else {
+      this.addItemToGroup(expandedGroupId, { id, kind: 'task', title: expandedQuickAddText.trim(), done: false, day: parsed.day, time: parsed.time });
+    }
+    this.setState({ expandedQuickAddText: '' });
+  };
+
+  setParseDraftField = (field, value) => this.setState(s => ({ parseDraft: { ...s.parseDraft, [field]: value } }));
+
+  submitParseDraft = () => {
+    const { parseDraft } = this.state;
+    if (!parseDraft.title.trim() || !parseDraft.groupId) return;
+    const id = 'i' + Date.now();
+    this.addItemToGroup(parseDraft.groupId, {
+      id, kind: 'task', title: parseDraft.title.trim(), done: false,
+      day: parseDraft.day || null, time: parseDraft.time ? parseDraft.time.trim() : null,
+    });
+    this.closeModal();
+  };
+
+  toggleItemDone = (groupId, itemId) => {
+    this.setState(s => ({
+      groups: s.groups.map(g => (g.id !== groupId ? g : {
+        ...g, items: g.items.map(it => (it.id === itemId ? { ...it, done: !it.done } : it)),
+      })),
+    }));
+  };
+
+  setNewGroupField = (field, value) => this.setState({ [field]: value });
+
+  submitNewGroup = () => {
+    const { newGroupName, newGroupIcon, newGroupColor, groups } = this.state;
+    if (!newGroupName.trim()) return;
+    const id = 'g' + Date.now();
+    this.setState({
+      groups: [...groups, { id, name: newGroupName.trim(), icon: newGroupIcon, color: newGroupColor, items: [] }],
+      modal: null, newGroupName: '', newGroupIcon: 'book', newGroupColor: '#b68235',
+      tab: 'groups', expandedGroupId: id,
+    });
+  };
+
+  renderVals() {
+    const {
+      theme, tab, modal, expandedGroupId, groups, quickAddText, quickAddGroupId,
+      expandedQuickAddText, parseDraft, newGroupName, newGroupIcon, newGroupColor,
+    } = this.state;
+    const isDark = theme === 'dark';
+    const vars = isDark ? DARK_VARS : LIGHT_VARS;
+    const cssVars = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';');
+
+    const tint = (c) => `color-mix(in srgb, ${c} 18%, transparent)`;
+
+    const decorate = (it, groupId, groupName, groupColor) => ({
+      ...it,
+      isLink: it.kind === 'link',
+      isTask: it.kind === 'task',
+      deco: it.done ? 'line-through' : 'none',
+      rowOpacity: it.done ? 0.5 : 1,
+      checkBg: it.done ? 'var(--color-accent)' : 'transparent',
+      dueLabel: it.day ? (it.time ? `${it.day === 'today' ? 'Today' : 'Tomorrow'} · ${it.time}` : (it.day === 'today' ? 'Today' : 'Tomorrow')) : null,
+      groupId, groupName, groupColor, groupTint: groupColor ? tint(groupColor) : null,
+      toggle: () => this.toggleItemDone(groupId, it.id),
+    });
+
+    const withGroup = groups.flatMap(g => g.items.map(it => decorate(it, g.id, g.name, g.color)));
+    const todayItems = withGroup.filter(it => it.day === 'today');
+    const tomorrowItems = withGroup.filter(it => it.day === 'tomorrow');
+    const todayEmpty = todayItems.length === 0 && tomorrowItems.length === 0;
+
+    const groupsWithCounts = groups.map(g => {
+      const doneCount = g.items.filter(i => i.done).length;
+      const total = g.items.length;
+      const selected = g.id === expandedGroupId;
+      return {
+        ...g, doneCount, total, selected,
+        countLabel: total === 0 ? 'No items yet' : `${doneCount} of ${total} done`,
+        tint: tint(g.color), iconPath: ICON_PATHS[g.icon],
+        chipBorder: selected ? g.color : 'var(--color-divider)',
+        chipBg: selected ? tint(g.color) : 'transparent',
+        chipText: selected ? g.color : 'var(--color-text)',
+        itemsEmpty: total === 0,
+        items: g.items.map(it => decorate(it, g.id)),
+        open: () => this.openGroup(g.id),
+      };
+    });
+    const selectedGroup = groupsWithCounts.find(g => g.selected) || null;
+
+    const quickAddGroupOptions = groups.map(g => {
+      const selected = g.id === quickAddGroupId;
+      return {
+        id: g.id, name: g.name, selected,
+        borderColor: selected ? 'var(--color-accent)' : 'var(--color-divider)',
+        bg: selected ? tint(g.color) : 'transparent',
+        textColor: selected ? 'var(--color-accent)' : 'var(--color-text)',
+        select: () => this.setState({ quickAddGroupId: g.id }),
+      };
+    });
+    const parseGroupOptions = groups.map(g => {
+      const selected = g.id === parseDraft.groupId;
+      return {
+        id: g.id, name: g.name, selected,
+        borderColor: selected ? 'var(--color-accent)' : 'var(--color-divider)',
+        bg: selected ? tint(g.color) : 'transparent',
+        textColor: selected ? 'var(--color-accent)' : 'var(--color-text)',
+        select: () => this.setParseDraftField('groupId', g.id),
+      };
+    });
+    const dayOpt = (key, label) => {
+      const selected = (parseDraft.day || '') === key;
+      return {
+        key, label, selected,
+        borderColor: selected ? 'var(--color-accent)' : 'var(--color-divider)',
+        bg: selected ? 'color-mix(in srgb, var(--color-accent) 15%, transparent)' : 'transparent',
+        textColor: selected ? 'var(--color-accent)' : 'var(--color-text)',
+        select: () => this.setParseDraftField('day', key),
+      };
+    };
+    const parseDayOptions = [dayOpt('today', 'Today'), dayOpt('tomorrow', 'Tomorrow'), dayOpt('', 'No date')];
+
+    const iconOptionsFull = ICONS.map(key => ({
+      key, path: ICON_PATHS[key], selected: key === newGroupIcon,
+      borderColor: key === newGroupIcon ? 'var(--color-accent)' : 'var(--color-divider)',
+      select: () => this.setNewGroupField('newGroupIcon', key),
+    }));
+    const colorOptionsFull = COLORS.map(key => ({
+      key, selected: key === newGroupColor,
+      ring: key === newGroupColor ? '0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent)' : 'none',
+      select: () => this.setNewGroupField('newGroupColor', key),
+    }));
+
+    return {
+      isDark, cssVars, themeLabel: isDark ? 'Dark mode' : 'Light mode', toggleTheme: this.toggleTheme,
+      showToday: tab === 'today' && !modal,
+      showGroups: tab === 'groups' && !modal,
+      showTabs: true,
+      showTodaySections: !todayEmpty,
+      todayEmpty, todayItems, tomorrowItems,
+      openQuickAdd: this.openQuickAdd,
+      groupsWithCounts,
+      openModalNewGroup: () => this.openModal('newGroup'), selectedGroup,
+      setTabToday: () => this.setTab('today'), setTabGroups: () => this.setTab('groups'),
+      todayTabColor: tab === 'today' ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
+      groupsTabColor: tab === 'groups' ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
+      expandedQuickAddText, setExpandedQuickAddText: (e) => this.setState({ expandedQuickAddText: e.target.value }),
+      submitExpandedQuickAdd: this.submitExpandedQuickAdd,
+      onExpandedKeyDown: (e) => { if (e.key === 'Enter') this.submitExpandedQuickAdd(); },
+      modalIsNewGroup: modal === 'newGroup', modalIsQuickAdd: modal === 'quickAdd', modalIsParseFailure: modal === 'parseFailure',
+      closeModal: this.closeModal,
+      newGroupName, setNewGroupName: (e) => this.setNewGroupField('newGroupName', e.target.value),
+      iconOptionsFull, colorOptionsFull,
+      newGroupCreateDisabled: !newGroupName.trim(), submitNewGroup: this.submitNewGroup,
+      quickAddText, setQuickAddText: (e) => this.setQuickAddText(e.target.value),
+      quickAddGroupOptions, quickAddDisabled: !quickAddText.trim() || !quickAddGroupId,
+      submitQuickAdd: this.submitQuickAdd,
+      parseDraft, setParseTitle: (e) => this.setParseDraftField('title', e.target.value),
+      parseGroupOptions, parseDayOptions,
+      setParseTime: (e) => this.setParseDraftField('time', e.target.value),
+      parseSaveDisabled: !parseDraft.title.trim() || !parseDraft.groupId,
+      submitParseDraft: this.submitParseDraft,
+    };
+  }
+}
+</script>
+</body>
+</html>

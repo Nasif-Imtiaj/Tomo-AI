@@ -2,7 +2,21 @@
 
 Curated resources for every technology named in `ROADMAP.md`, organized so you can work through them roughly in the order the Week 1–6 plan needs them. One resource is worth calling out before the rest: **[Now in Android](https://github.com/android/nowinandroid)** is Google's own reference app, and it uses almost this exact stack — Compose, Hilt, Room, Coroutines/Flow, Clean Architecture. Skimming its source alongside these docs will do more for you than any single tutorial; treat it as the answer key.
 
-Last updated: 2026-07-15.
+Last updated: 2026-07-25.
+
+---
+
+## Currently assigned — gating the Today/Groups design implementation
+
+Self-contained study docs — no external links needed, everything's written out with examples tied directly to this project, each ending in a quiz. Read one, attempt its quiz on paper, then bring your answers to me before I check it off and we move to the next. Reordered from the original external-resource list into a more natural learning progression (language features first, then reactive state, then how Compose consumes it, then navigation, then a guided tour of it all working together in a real app).
+
+- [ ] `study/01-kotlin-sealed-classes.md`
+- [ ] `study/02-kotlin-coroutines-flow.md`
+- [ ] `study/03-jetpack-compose-fundamentals.md`
+- [ ] `study/04-compose-navigation.md`
+- [ ] `study/05-now-in-android-tour.md` (reflection checklist instead of a quiz — it's a guided tour, not new material)
+
+All five need to be checked before implementation on the design sub-issues starts — this is the learn-before-implement gate from `CLAUDE.md` for that specific task.
 
 ---
 
@@ -13,6 +27,7 @@ Read these first; everything else assumes them.
 - **Kotlin coroutines & Flow guide** — [kotlinlang.org/docs/coroutines-guide.html](https://kotlinlang.org/docs/coroutines-guide.html). Focus on `suspend` functions, structured concurrency, and `Flow` basics — Room, WorkManager, and your own use cases all expose Flow.
 - **Guide to app architecture** — [developer.android.com/topic/architecture](https://developer.android.com/topic/architecture). Google's own Clean-Architecture-flavored guidance (UI / domain / data layers) — this is the exact shape `ROADMAP.md` §4 is built on. Read the [domain layer](https://developer.android.com/topic/architecture/domain-layer) and [UI layer](https://developer.android.com/topic/architecture/ui-layer) pages specifically.
 - **Now in Android** — [github.com/android/nowinandroid](https://github.com/android/nowinandroid). Reference implementation of the above, fully modularized. Look at `core/data`, `core/domain`, and one `feature/` module to see the pattern applied end to end.
+- **Kotlin sealed classes** — [kotlinlang.org/docs/sealed-classes.html](https://kotlinlang.org/docs/sealed-classes.html). A core Kotlin language feature, not Android-specific — needed as soon as a type has a fixed, closed set of variants that each carry different data (e.g. a checklist item that's either a task or a saved link). Pairs with `when` expressions that the compiler checks are exhaustive.
 
 ---
 
